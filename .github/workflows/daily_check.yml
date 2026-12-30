@@ -1,0 +1,28 @@
+name: Daily OpenRouter Provider Check
+
+on:
+  schedule:
+    # Chạy lúc 01:00 UTC = 08:00 sáng giờ Việt Nam (GMT+7) mỗi ngày
+    - cron: '0 1 * * *'
+  workflow_dispatch: # Cho phép bấm nút "Run workflow" để test thủ công bất cứ lúc nào
+
+jobs:
+  check-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run check script
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python check_providers.py
