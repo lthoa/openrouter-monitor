@@ -1,7 +1,10 @@
 import os
 import requests
 
-URL = "https://openrouter.ai"
+OR_BASE = "https://openrouter.ai"
+MODEL_PATH = "deepseek/deepseek-v4.1-flash-1214/endpoints"
+URL = f"{OR_BASE}/{MODEL_PATH}"
+
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
@@ -60,12 +63,17 @@ def main():
     if top5:
         msg += f"💡 *Gợi ý khóa hôm nay:* `{top5[0]['tag']}`"
 
-    tg_url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
+    tg_host = "https://telegram.org"
+    tg_url = f"{tg_host}/bot{BOT_TOKEN}/sendMessage"
+    
     res = requests.post(tg_url, json={
         "chat_id": CHAT_ID,
         "text": msg,
         "parse_mode": "Markdown"
     }, timeout=15)
+    
+    if not res.ok:
+        print("Telegram Error:", res.text)
     res.raise_for_status()
     print("Sent Telegram report successfully!")
 
